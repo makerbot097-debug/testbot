@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mon Bot IA</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f7f7f7; }
+    #chat { width: 100%; max-width: 500px; margin: auto; }
+    #messages { border: 1px solid #ccc; height: 300px; padding: 10px; overflow-y: auto; background: #fff; }
+    #input { width: calc(100% - 80px); padding: 10px; }
+    #send { padding: 10px; }
+    .msg { margin: 5px 0; }
+    .user { font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h2>🤖 Mon Bot IA</h2>
+<div id="chat">
+  <div id="messages"></div>
+  <input type="text" id="input" placeholder="Écris ici..." />
+  <button id="send">Envoyer</button>
+</div>
+
+<script>
+  const webhookUrl = "https://n8n.srv761557.hstgr.cloud/webhook/eba2f9b3-a42b-414b-948b-fd4db59cbbad/chat";
+  const msgs = document.getElementById('messages');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('send');
+
+  sendBtn.onclick = async () => {
+    const text = input.value.trim();
+    if (!text) return;
+
+    const userEl = document.createElement('div');
+    userEl.textContent = "Moi : " + text;
+    userEl.classList.add('msg', 'user');
+    msgs.appendChild(userEl);
+
+    input.value = "";
+    msgs.scrollTop = msgs.scrollHeight;
+
+    try {
+      const res = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+
+      const botEl = document.createElement('div');
+      botEl.textContent = "Bot : " + (data.reply || JSON.stringify(data));
+      botEl.classList.add('msg');
+      msgs.appendChild(botEl);
+      msgs.scrollTop = msgs.scrollHeight;
+    } catch (err) {
+      const errEl = document.createElement('div');
+      errEl.textContent = "Erreur : " + err.message;
+      errEl.style.color = "red";
+      msgs.appendChild(errEl);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  };
+</script>
+
+</body>
+</html>
